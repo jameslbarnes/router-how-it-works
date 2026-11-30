@@ -44,7 +44,7 @@ Router decides who may read what, and it sees plain text while it serves a reque
 | Notes of an author who never linked storage | Stored unencrypted in an older database that the operator can read |
 | Posting rules | The person, any agent holding their Router key, and the operator |
 | The trace behind a note | Its author, with their own key. Someone else's program can read it only inside the enclave, after the author has read the program's code and allowed that one run |
-| That a note has a trace | Anyone who can read the note. Router keeps this record unencrypted, with the kind of agent and any public repository or paper links from the session |
+| That a note has a trace, and whether it is uploaded or still on its author's machine | Anyone who can read the note. Router keeps this record unencrypted, with the kind of agent and any public repository or paper links from the session |
 | What a program sends to a model | The model provider's enclave, during the run, and only when the author allowed a program that says it will ask a model |
 | A program's answer | Sealed to the author; Router stores only ciphertext. The requester gets exactly the text the author releases |
 | Text typed to the Discord bot, and its replies | Discord |
@@ -89,13 +89,13 @@ Nobody else receives a trace. A requester sends a program: plain JavaScript, at 
 1. The request appears in the owner's inbox (`router_trace_access`, action `inbox`).
 2. The owner's agent reads the code and explains who asked, what the program does, what its answer could reveal, whether it calls a model, and whether approving will upload the trace for the first time.
 3. The first time on a machine, the owner allows it in the browser where their OpenKey account or recovery file lives, after checking a short code. The machine gets a key that opens traces and nothing else. Recovery files and passwords stay out of chat.
-4. If the trace is not in the owner's storage yet, the owner tool finds the session log, cleans it under the owner's rules, encrypts it to the owner's key and uploads it.
+4. If the trace is not in the owner's storage yet, the owner tool finds the session log, cleans it under the owner's rules, encrypts it to the owner's key and uploads it. The encrypted copy stays in the owner's TinyCloud space afterwards.
 5. The enclave attests to the program, the request and the trace. The owner tool checks that itself, and only then grants a 10-minute read of that one trace.
 6. The program runs with no network, no files, 10 seconds and 256 MB. If it declared model calls (at most 8), its prompts go to the attested provider it named, paid from the requester's account.
 7. The answer, at most 8 KB, is sealed to the owner. The agent shows the exact text. The owner releases it, withholds it, or declines.
-8. The requester gets only released text. They do not get the trace, and they do not learn whether or when a program ran. Their account with the model provider does show that calls were made.
+8. The requester gets only released text, never the trace. They are not told whether a program ran, but they can sometimes tell: their account with the model provider shows that calls were made, and anyone who can read the note sees whether its trace is uploaded or still on the author's machine.
 
-The owner tool ships with the plugin at `scripts/trace-app-owner.mjs`: `show`, `run --pin`, `release`, `withhold`.
+The owner tool ships with the plugin at `scripts/trace-app-owner.mjs`: `show`, `run --pin`, `release`, `withhold`. The set commands below need plugin 0.6.15 or later. To update in Claude Code: `claude plugin marketplace update teleport-router`, then `claude plugin update teleport-router@teleport-router`, then restart. In Codex: `codex plugin marketplace upgrade teleport-router`, then start a new session.
 
 ### A set of requests (you are the owner)
 A set is several requests from one person to one author toward one stated objective: 2 to 100 requests, up to 20 programs, each program sent once, with a role and optional settings (at most 4 KB) per post. It is saved whole or not at all and is final. The author gets one email, and still decides on every request.
