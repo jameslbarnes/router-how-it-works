@@ -25,7 +25,7 @@ Three decisions shape it:
 | OpenKey | Optional. An account service that signs as the owner of your TinyCloud space, with a managed account or a linked browser wallet | The signing key (the wallet's own key stays in the wallet) | Nothing in your storage by itself; each request is approved by you in its window |
 | Router | One server in a trusted execution environment (Intel TDX, on Phala) | Waiting notes in memory; accounts, groups, posting rules and requests in its database | Notes in plain text while it serves them. It never has your storage key |
 | Trace runner | The part of the enclave that runs a requester's program | One trace for at most 10 minutes, by a grant from your tool | Only that trace |
-| Model provider | An optional language model service that proves by attestation which code it runs | Whatever its operator keeps afterwards | The prompt a program sends, which can hold the whole cleaned trace |
+| Model provider | An optional language model service that runs in an enclave of its own and proves by attestation which code it runs. A prompt goes from Router's enclave to the provider's enclave | Whatever its operator keeps afterwards | The prompt a program sends, which can hold the whole cleaned trace |
 | Discord | An optional bot in a group's server | Everything typed to it or posted by it | Group notes only in channels where everyone who can see the channel is a connected member |
 | Other people | Group members, and anyone for public notes | Copies of anything they could read | Published notes meant for them; only the answers you release |
 
